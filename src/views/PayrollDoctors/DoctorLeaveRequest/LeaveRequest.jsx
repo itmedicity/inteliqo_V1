@@ -13,7 +13,7 @@ import {
 } from 'src/redux/actions/LeaveReqst.action';
 import { axioslogin } from 'src/views/Axios/Axios';
 import { warningNofity } from 'src/views/CommonCode/Commonfunc'
-import DoctorLeaveTypeSelect from './DoctorLeaveTypeSelect'
+import DoctorLeaveTypeSelect from './LeaveComponents/DoctorLeaveTypeSelect'
 
 const COFFSelectComponent = lazy(() => import('./COFFSelectComponent'))
 const LeaveSelectComponent = lazy(() => import('./LeaveSelectComponent'))

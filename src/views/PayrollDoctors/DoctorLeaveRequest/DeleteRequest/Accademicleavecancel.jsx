@@ -72,12 +72,16 @@ const Accademicleavecancel = ({ open, setOpen, accData, data, setCount }) => {
         }}
       >
         <ModalClose
+          size="sm"
+          variant="outlined"
           sx={{
-            top: 'calc(-1/4 * var(--IconButton-size))',
-            right: 'calc(-1/4 * var(--IconButton-size))',
-            boxShadow: '0 2px 12px 0 rgba(0 0 0 / 0.2)',
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            boxShadow: '0 2px 8px 0 rgba(0 0 0 / 0.15)',
             borderRadius: '50%',
             bgcolor: 'background.body',
+            zIndex: 10,
           }}
         />
 
@@ -85,6 +89,7 @@ const Accademicleavecancel = ({ open, setOpen, accData, data, setCount }) => {
         <Box
           sx={{
             p: 1.5,
+            pr: 6,
             width: '100%',
             display: 'flex',
             borderRadius: 0,

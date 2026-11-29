@@ -365,7 +365,16 @@ const LeaveSelectComponent = ({ emply }) => {
           </tbody>
         </Table>
       </Paper>
-      <Box sx={{ display: 'flex', p: 0.5 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          p: 0.5,
+          gap: { xs: 1, sm: 1.5 },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          width: '100%',
+        }}
+      >
         <Tooltip
           title="reason"
           followCursor
@@ -374,19 +383,32 @@ const LeaveSelectComponent = ({ emply }) => {
           variant="outlined"
           color="success"
         >
-          <Box sx={{ p: 1, flex: 1 }}>
+          <Box sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0, p: 0.5 }}>
             <Textarea
               color="primary"
               minRows={2}
+              maxRows={4}
               defaultValue=""
               placeholder="Leave Request Reason ..."
               size="sm"
               variant="outlined"
               onChange={(e) => setReason(e.target.value)}
+              sx={{
+                width: '100%',
+                fontSize: { xs: '0.8rem', sm: '0.875rem' },
+              }}
             />
           </Box>
         </Tooltip>
-        <Box sx={{ display: 'flex' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            width: { xs: '100%', sm: '130px', md: '140px', lg: '150px' },
+            minWidth: { sm: '120px' },
+            alignSelf: { xs: 'stretch', sm: 'stretch' },
+            p: 0.5,
+          }}
+        >
           <Tooltip
             title="Save Request"
             variant="outlined"
@@ -396,12 +418,17 @@ const LeaveSelectComponent = ({ emply }) => {
             arrow
           >
             <Button
-              variant="outlined"
-              component="label"
-              size="sm"
+              variant="solid"
+              size="md"
               fullWidth
               color="primary"
               onClick={handleProcessLeaveRequest}
+              sx={{
+                height: { xs: '38px', sm: '100%' },
+                minHeight: { sm: '52px' },
+                fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                whiteSpace: 'nowrap',
+              }}
             >
               Save Request
             </Button>

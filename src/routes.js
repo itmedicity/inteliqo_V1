@@ -312,7 +312,7 @@ const DoctorPunchReport = React.lazy(() => import('./views/HrReports/DoctorsRepo
 const DoctoropdList = React.lazy(() => import('./views/HrReports/DoctorsReport/DoctorsOPDList'))
 const PayrollDoctorRight = React.lazy(() => import('./views/Master/DoctorPayrollRights/DoctorPayrollRight'))
 const DoctorLeaveRequest = React.lazy(() => import('./views/PayrollDoctors/DoctorLeaveRequest/LeaveRequest'))
-const DeleteDocLeaveReq = React.lazy(() => import('./views/PayrollDoctors/DoctorLeaveRequest/DeleteRequest'))
+const DeleteDocLeaveReq = React.lazy(() => import('./views/PayrollDoctors/DoctorLeaveRequest/DeleteRequest/DeleteRequest'))
 const DeptWisePunchView = React.lazy(() => import('./views/PayrollDoctors/DoctorPunch/DepartmentWisePunchView'))
 const DoctorHodApproval=React.lazy(()=>import('./views/PayrollDoctors/DoctorLeaveRequest/DoctorApprovals/HODApprove'))
 const DoctorDMSApproval=React.lazy(()=>import('./views/PayrollDoctors/DoctorLeaveRequest/DoctorApprovals/DMSApprove'))

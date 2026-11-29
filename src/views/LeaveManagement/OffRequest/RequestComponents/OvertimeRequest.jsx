@@ -8,7 +8,9 @@ import { setCommonSetting } from 'src/redux/actions/Common.Action';
 import { setDept } from 'src/redux/actions/Dept.Action';
 import { setdeptSection } from 'src/redux/actions/DeptSection.action';
 
-const OtRequestTable = lazy(() => import('src/views/LeaveManagement/OverTimeRequest/OtRequestTable'));
+
+// const OtRequestTable = lazy(() => import('src/views/LeaveManagement/OverTimeRequest/OtRequestTable'));
+const OTRequestTables = lazy(() => import('src/views/LeaveManagement/OverTimeRequest/OTRequestTables'));
 const OtEmployeeSelection = lazy(() => import('src/views/LeaveManagement/OverTimeRequest/OtEmployeeSelection'));
 const OtSubmitForm = lazy(() => import('src/views/LeaveManagement/OverTimeRequest/OtSubmitForm'));
 
@@ -69,7 +71,7 @@ const OvertimeRequest = () => {
             </Suspense>
             {
                 showTable === 1 ? (
-                    <OtRequestTable
+                    <OTRequestTables
                         employeeData={employeeData}
                         count={count}
                         setCount={setCount}

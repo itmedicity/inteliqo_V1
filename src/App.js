@@ -18,6 +18,7 @@ const InductQREmpDetails = React.lazy(() => import('./views/TrainingDevelopment/
 const ORInductionTraining = React.lazy(() => import('./views/TrainingDevelopment/OnlineTrainings/ORInductionTraining'))
 const FeedbackPage = React.lazy(() => import('./views/TrainingDevelopment/InductionTest/FeedbackPage'))
 const FeedbackPageWithoutTest = React.lazy(() => import('./views/TrainingDevelopment/InductionTest/FeedbackWithoutTest'))
+const MobileFileUpload = React.lazy(() => import('./views/PayrollDoctors/DoctorLeaveRequest/LeaveComponents/MobileFileUpload'))
 
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
@@ -60,6 +61,8 @@ function App() {
           <Route path="/FeedbackPage/:topic_no/:schedule_no/:EmId" render={(props) => <FeedbackPage />}  >
           </Route>
           <Route path="/FeedbackPageWithoutTest/:topic_no/:schedule_no/:EmId" render={(props) => <FeedbackPageWithoutTest />}  >
+          </Route>
+          <Route path="/MobileFileUpload/:sessionId" render={(props) => <MobileFileUpload />}  >
           </Route>
         </Switch>
       </React.Suspense>

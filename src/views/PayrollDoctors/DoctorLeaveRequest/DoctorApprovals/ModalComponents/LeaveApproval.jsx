@@ -8,7 +8,7 @@ import { employeeIdNumber } from 'src/views/Constant/Constant'
 import CustomBackDrop from 'src/views/Component/MuiCustomComponent/CustomBackDrop'
 import { errorNofity, infoNofity, succesNofity } from 'src/views/CommonCode/Commonfunc'
 import { axioslogin } from 'src/views/Axios/Axios'
-import { getDoctorLeaveData } from '../../LeaveFunctions'
+import { getDoctorLeaveData } from '../../LeaveComponents/LeaveFunctions'
 import moment from 'moment';
 
 const LeaveApproval = ({ open, setOpen, leaveData, setCount }) => {

@@ -3,7 +3,7 @@ import { Button, Checkbox, IconButton, Input, Sheet, Textarea, Tooltip, Typograp
 import { Box, Paper } from '@mui/material'
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
-import { addDays, addHours, addMinutes, format, isAfter, isBefore, isEqual, lastDayOfMonth, startOfMonth, subDays, subHours } from 'date-fns'
+import { addDays, addHours, addMinutes, format, isAfter, isBefore, isSameMinute, isEqual, lastDayOfMonth, startOfMonth, subDays, subHours } from 'date-fns'
 import React, { lazy, memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { getCommonSettings, getEmployeeInformationLimited, getInchargeHodAuthorization, getLeaveReqApprovalLevel, getSelectedEmpInformation } from 'src/redux/reduxFun/reduxHelperFun'
@@ -116,59 +116,98 @@ const OneHourRequest = () => {
 
     }, [em_id, count])
 
-
     const handleChangeDate = useCallback(async (date) => {
-        setFromDate(date)
-        const postData = {
-            startDate: format(new Date(date), 'yyyy-MM-dd'),
-            em_id: em_id
-        }
-        const result = await axioslogin.post('LeaveRequest/gethafdayshift/', postData);
-        const { success, data: shiftData } = result.data;
-        if (success === 1) {
-            const { shft_desc, shft_chkin_time, shft_chkout_time, shft_cross_day, holiday, shift_id, plan_slno } = shiftData[0];
+        try {
+            setFromDate(date);
+
+            // Format selected date
+            const selectedDate = new Date(date);
+            const formattedDate = format(selectedDate, 'yyyy-MM-dd');
+
+            // Fetch duty shift details
+            const { data: response } = await axioslogin.post('LeaveRequest/gethafdayshift/', {
+                startDate: formattedDate,
+                em_id
+            });
+
+            const { success, data } = response;
+
+            if (success !== 1) {
+                warningNofity("Duty Not Planned For the Selected Date");
+                return;
+            }
+
+            // Extract shift details
+            const {
+                shft_desc, shft_chkin_time, shft_chkout_time,
+                shft_cross_day, holiday, shift_id, plan_slno
+            } = data[0];
+
+            // Validate holiday and duty shift
             if (holiday === 1) {
-                warningNofity("Cannot Apply One request on Holiday")
-            } else if (shift_id === default_shift || shift_id === notapplicable_shift || shift_id === week_off_day) {
-                warningNofity("Selected Date Must Have A Duty Plan")
+                warningNofity("Cannot Apply One request on Holiday");
+                return;
             }
-            else {
-                setSelectedShift(shift_id)
-                setShiftDesc(shft_desc)
-                setPlanslno(plan_slno)
-                const inTime = format(new Date(shft_chkin_time), 'HH:mm');
-                setCheckin(format(new Date(shft_chkin_time), 'HH:mm'))
-                setCheckout(format(new Date(shft_chkout_time), 'HH:mm'))
 
-                const chekIn = `${format(new Date(date), 'yyyy-MM-dd')} ${inTime}`;
-                const chekOut = shft_cross_day === 0 ? `${format(new Date(date), 'yyyy-MM-dd')} ${format(new Date(shft_chkout_time), 'HH:mm')}` :
-                    `${format(addDays(new Date(date), 1), 'yyyy-MM-dd')} ${format(new Date(shft_chkout_time), 'HH:mm')}`;
-
-
-                setPunchInTime(chekIn)
-                setPunchOutTime(chekOut)
-                const postDataForpunchMaster = {
-                    date1: format(subHours(new Date(chekIn), comp_hour_count), 'yyyy-MM-dd HH:mm:ss'),
-                    date2: format(addHours(new Date(chekOut), comp_hour_count), 'yyyy-MM-dd HH:mm:ss'),
-                    em_no: String(em_no)
-                }
-
-                //FETCH THE PUNCH TIME FROM PUNCH DATA
-                const result = await axioslogin.post('/overtimerequest/punchdatabydate/', postDataForpunchMaster)
-                const { success, data } = result.data;
-                if (success === 1) {
-                    setPunchData(data)
-                    setDisbaleCheck(false)
-                    succesNofity('Done , Select The Punching Info')
-                } else {
-                    warningNofity('Punching Data Not Found')
-                    setDisbaleCheck(true)
-                }
+            if ([default_shift, notapplicable_shift, week_off_day].includes(shift_id)) {
+                warningNofity("Selected Date Must Have A Duty Plan");
+                return;
             }
-        } else {
-            warningNofity("Duty Not Planned For the Selected Date")
+
+            // Update selected shift details
+            setSelectedShift(shift_id);
+            setShiftDesc(shft_desc);
+            setPlanslno(plan_slno);
+
+            const checkIn = new Date(shft_chkin_time);
+            const checkOut = new Date(shft_chkout_time);
+
+            setCheckin(format(checkIn, 'HH:mm'));
+            setCheckout(format(checkOut, 'HH:mm'));
+
+            // Prepare punch-in and punch-out date times
+            const chekIn = `${formattedDate} ${format(checkIn, 'HH:mm:ss')}`;
+
+            const chekOutDate = shft_cross_day === 0
+                ? selectedDate
+                : addDays(selectedDate, 1);
+
+            const chekOut = `${format(chekOutDate, 'yyyy-MM-dd')} ${format(checkOut, 'HH:mm:ss')}`;
+
+            setPunchInTime(chekIn);
+            setPunchOutTime(chekOut);
+
+            // Calculate punch search time range
+            const postDataForPunch = {
+                date1: format(subHours(new Date(chekIn), comp_hour_count), 'yyyy-MM-dd HH:mm:ss'),
+                date2: format(addHours(new Date(chekOut), comp_hour_count), 'yyyy-MM-dd HH:mm:ss'),
+                em_no: String(em_no)
+            };
+
+            // Fetch employee punch details
+            const { data: punchResponse } = await axioslogin.post(
+                '/overtimerequest/punchdatabydate/',
+                postDataForPunch
+            );
+
+            if (punchResponse.success === 1) {
+                setPunchData(punchResponse.data);
+                setDisbaleCheck(false);
+                succesNofity('Done, Select The Punching Info');
+            } else {
+                setDisbaleCheck(true);
+                warningNofity('Punching Data Not Found');
+            }
+
+        } catch (error) {
+            // Handle API and unexpected errors
+            console.error('Error fetching shift or punch details:', error);
+            setDisbaleCheck(true);
+            warningNofity('Something went wrong. Please try again.');
         }
-    }, [em_id, comp_hour_count, em_no, default_shift, notapplicable_shift, week_off_day])
+
+    }, [em_id, comp_hour_count, em_no, default_shift, notapplicable_shift, week_off_day]);
+
 
     const handleChangeCheckInCheck = useCallback((e) => {
         if (e.target.checked === true) {
@@ -313,7 +352,7 @@ const OneHourRequest = () => {
                     (isBefore(new Date(firstPunch.punch_time), relaxTime) &&
                         isAfter(new Date(firstPunch.punch_time), new Date(punchInTime))) ||
                     isEqual(new Date(firstPunch.punch_time), new Date(punchInTime)) ||
-                    isEqual(new Date(firstPunch.punch_time), relaxTime);
+                    isSameMinute(new Date(firstPunch.punch_time), relaxTime);
             } else {
                 // CHECK-OUT VALIDATION
                 const outTimeMinusOneHr = subHours(new Date(punchOutTime), 1);
@@ -336,18 +375,18 @@ const OneHourRequest = () => {
                6. SUBMIT REQUEST
             ---------------------------------------------------------- */
 
-                const response = await axioslogin.post('/CommonReqst', postData);
-                const { message, success: submitSuccess } = response.data;
+            const response = await axioslogin.post('/CommonReqst', postData);
+            const { message, success: submitSuccess } = response.data;
 
-                if (submitSuccess === 1) {
-                    succesNofity(message);
-                    setCount(Math.random());
-                } else {
-                    warningNofity(message);
-                }
+            if (submitSuccess === 1) {
+                succesNofity(message);
+                setCount(Math.random());
+            } else {
+                warningNofity(message);
+            }
 
-                resetForm();
-                setOpenBkDrop(false);
+            resetForm();
+            setOpenBkDrop(false);
         } catch (error) {
             console.error(error);
             errorNofity("Something went wrong");

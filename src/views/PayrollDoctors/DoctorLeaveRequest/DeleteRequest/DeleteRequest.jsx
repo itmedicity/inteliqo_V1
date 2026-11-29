@@ -8,13 +8,13 @@ import { addDays, differenceInCalendarDays, eachDayOfInterval, endOfMonth, forma
 import { IconButton, Paper } from '@mui/material';
 import CommonAgGrid from 'src/views/Component/CommonAgGrid';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import DoctorLeaveTypeSelect from './DoctorLeaveTypeSelect';
+import DoctorLeaveTypeSelect from '../LeaveComponents/DoctorLeaveTypeSelect';
 import { warningNofity } from 'src/views/CommonCode/Commonfunc';
 import { axioslogin } from 'src/views/Axios/Axios';
 
-const CoffCancelModal = lazy(() => import('./LeaveComponents/CoffCancelModal'))
-const Leavedeletemodal = lazy(() => import('./LeaveComponents/Leavedeletemodal'))
-const Accademicleavecancel = lazy(() => import('./LeaveComponents/Accademicleavecancel'))
+const CoffCancelModal = lazy(() => import('./CoffCancelModal'))
+const Leavedeletemodal = lazy(() => import('./Leavedeletemodal'))
+const Accademicleavecancel = lazy(() => import('./Accademicleavecancel'))
 
 const DeleteRequest = () => {
   const [fromDate, setFromDate] = useState(new Date())
