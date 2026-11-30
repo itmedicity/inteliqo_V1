@@ -186,7 +186,7 @@ const OvertimeReport = () => {
                 // Filter punch records belonging to the current employee
                 // If punchdata is not an array, assign an empty array
                 const puncharray = Array.isArray(punchdata)
-                  ? punchdata.filter((item2) => item2.emp_id === item1.em_id)
+                  ? punchdata.filter((item2) => item2.emp_id === item1.em_id && item2.lvereq_desc!=='A')
                   : []
 
                 // Calculate total overtime in minutes
