@@ -50,6 +50,18 @@ const Leavemanagement = [
         to: '/Home/ApprovedLeaveCancel',
     },
     {
+        men_slno: 31,
+        component: CNavItem,
+        name: 'Over Time Request',
+        to: '/Home/OTRequest',
+    },
+      {
+        men_slno: 45,
+        component: CNavItem,
+        name: 'OT Updation',
+        to: '/Home/OTRequest',
+    },
+    {
         men_slno: 32,
         component: CNavItem,
         name: 'OT Approval - Incharge',

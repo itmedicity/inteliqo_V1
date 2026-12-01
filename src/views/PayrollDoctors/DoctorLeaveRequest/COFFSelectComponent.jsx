@@ -366,31 +366,49 @@ const COFFSelectComponent = () => {
             />
           </LocalizationProvider>
         </Box>
-        <Box sx={{ px: 0.5, mt: 0.5, flex: 1 }}>
+        <Box sx={{ px: 0.5, mt: 0.5, flex: 1, minWidth: 0 }}>
           <Tooltip title="reason" followCursor placement='top' arrow variant='outlined' color='success'  >
-            <Box sx={{ p: 1 }} >
+            <Box sx={{ p: 0.5 }} >
               <Textarea
                 color="warning"
                 defaultValue=''
                 placeholder="OFF Request Reason ..."
-                size="md"
+                minRows={2}
+                maxRows={4}
+                size="sm"
                 variant="outlined"
                 disabled={disableCheck}
                 onChange={(e) => setReason(e.target.value)}
+                sx={{
+                  width: '100%',
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                }}
               />
             </Box>
           </Tooltip>
         </Box>
-        <Box sx={{ display: 'flex', }} >
+        <Box
+          sx={{
+            display: 'flex',
+            width: { xs: '100%', sm: '130px', md: '140px', lg: '150px' },
+            minWidth: { sm: '120px' },
+            p: 0.5,
+          }}
+        >
           <Tooltip title="Save Compansatory Off Request" variant="outlined" color="success" placement="top" followCursor arrow>
             <Button
-              variant="outlined"
-              component="label"
-              size="sm"
+              variant="solid"
+              size="md"
               fullWidth
               color="primary"
               disabled={disableCheck}
               onClick={SubmitDoffRequest}
+              sx={{
+                height: { xs: '38px', sm: '100%' },
+                minHeight: { sm: '52px' },
+                fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                whiteSpace: 'nowrap',
+              }}
             >
               Save Request
             </Button>

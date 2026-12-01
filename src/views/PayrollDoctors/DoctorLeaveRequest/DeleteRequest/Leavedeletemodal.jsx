@@ -8,7 +8,7 @@ import { format, isValid } from 'date-fns'
 import moment from 'moment'
 import { axioslogin } from 'src/views/Axios/Axios'
 import { errorNofity, succesNofity, warningNofity } from 'src/views/CommonCode/Commonfunc'
-import { getDoctorLeaveData } from '../LeaveFunctions'
+import { getDoctorLeaveData } from '../LeaveComponents/LeaveFunctions'
 import { employeeIdNumber } from 'src/views/Constant/Constant'
 const Leavedeletemodal = ({ open, setOpen, data, leavedata, setCount }) => {
   const leaveData = useMemo(() => data || leavedata || {}, [data, leavedata])
@@ -154,12 +154,16 @@ const Leavedeletemodal = ({ open, setOpen, data, leavedata, setCount }) => {
         }}
       >
         <ModalClose
+          size="sm"
+          variant="outlined"
           sx={{
-            top: 'calc(-1/4 * var(--IconButton-size))',
-            right: 'calc(-1/4 * var(--IconButton-size))',
-            boxShadow: '0 2px 12px 0 rgba(0 0 0 / 0.2)',
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            boxShadow: '0 2px 8px 0 rgba(0 0 0 / 0.15)',
             borderRadius: '50%',
             bgcolor: 'background.body',
+            zIndex: 10,
           }}
         />
 
@@ -167,6 +171,7 @@ const Leavedeletemodal = ({ open, setOpen, data, leavedata, setCount }) => {
         <Box
           sx={{
             p: 1.5,
+            pr: 6,
             width: '100%',
             display: 'flex',
             borderRadius: 0,
