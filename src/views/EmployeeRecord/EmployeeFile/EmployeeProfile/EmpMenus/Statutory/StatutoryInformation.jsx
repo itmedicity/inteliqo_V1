@@ -252,7 +252,6 @@ const StatutoryInformation = () => {
             esi_slno: value,
         }
         if (value === 0 && Esiallowed === 1) {
-            console.log(leaveProcessdata);
             
             if (leaveProcessdata === undefined) {
                 //probation category

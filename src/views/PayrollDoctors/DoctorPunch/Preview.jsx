@@ -228,7 +228,7 @@ const Preview = ({ empData }) => {
                             width: 'fit-content', // 👈 Shrinks to fit content like a chip
                           }}
                         >
-                          <Tooltip title="TMC Punch" followCursor placement="top" arrow>
+                          <Tooltip title="H Punch" followCursor placement="top" arrow>
                             <Box
                               sx={{
                                 display: 'flex',
@@ -252,7 +252,7 @@ const Preview = ({ empData }) => {
                               </Typography>
                             </Box>
                           </Tooltip>
-                           <Tooltip title="NMC Punch" followCursor placement="top" arrow>
+                           <Tooltip title="N Punch" followCursor placement="top" arrow>
                           <Box
                             sx={{
                               borderTopRightRadius: '999px',

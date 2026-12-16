@@ -40,7 +40,7 @@ const PayrollDoctors = [{
   {
     men_slno: 358,
     component: CNavItem,
-    name: 'Delete Leave Request',
+    name: 'Doctor Leave Delete',
     to: '/Home/DeleteDocLeaveReq',
   },
    {
@@ -72,6 +72,12 @@ const PayrollDoctors = [{
     component: CNavItem,
     name: 'Doctor Leave Report',
     to: '/Home/LeaveReportDoctors',
+  },
+   {
+    men_slno: 365,
+    component: CNavItem,
+    name: 'Doctor Duty View',
+    to: '/Home/DoctorDutyView',
   },
 ]
 

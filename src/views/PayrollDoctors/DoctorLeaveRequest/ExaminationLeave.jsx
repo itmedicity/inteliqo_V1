@@ -59,6 +59,9 @@ const ExaminationLeave = () => {
     if (leaveType === 0) {
       infoNofity('Select A Leave Type!')
       setOpenBkDrop(false)
+    } else if (!uploadedFiles || uploadedFiles.length === 0) {
+      warningNofity('Please upload at least one supporting document!')
+      setOpenBkDrop(false)
     } else if (isValid(fromDate) && isValid(toDate) && fromDate <= toDate) {
       const requestFromDate = format(new Date(fromDate), 'yyyy-MM-dd HH:mm:ss')
       const requestToDate = format(new Date(toDate), 'yyyy-MM-dd HH:mm:ss')
@@ -90,7 +93,7 @@ const ExaminationLeave = () => {
         file_session_id: sessionId,
         filenameattached: attachedFileName,
       }
-      console.log(postDataMasterTable)
+
       try {
         const result = await axioslogin.post('/DoctorsProcess/createAccademic/request', postDataMasterTable)
         const { success, message } = result.data
@@ -208,7 +211,7 @@ const ExaminationLeave = () => {
 
         {/* QR Code Upload Button */}
         <Box sx={{ display: 'flex', alignItems: 'center', pl: 1 }}>
-          <Tooltip title="Scan QR code with phone camera to take photo or upload certificates" arrow followCursor>
+          <Tooltip title="Scan QR code with phone camera to take photo or upload certificates (Required)" arrow followCursor>
             <Button
               variant={uploadedFiles.length > 0 ? 'solid' : 'outlined'}
               color={uploadedFiles.length > 0 ? 'success' : 'primary'}
@@ -219,7 +222,7 @@ const ExaminationLeave = () => {
             >
               {uploadedFiles.length > 0
                 ? `${uploadedFiles.length} Document(s) Attached`
-                : 'Upload via QR Code'}
+                : 'Upload via QR Code *'}
             </Button>
           </Tooltip>
         </Box>

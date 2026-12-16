@@ -65,63 +65,69 @@ export const setExperienceData = (no) => {
         }
     }
 }
-export const getannualleave = (no) => {
-    return async (dispatch) => {
-        const result = await axioslogin.get(`/leaveRequestType/leavesetdata/${no}`)
-        const { success, data } = result.data
-        if (success === 1) {
-            dispatch({ type: FETCH_LEAVE_AVAIL_LIST, payload: data[0] })
-        } else {
-            dispatch({ type: FETCH_LEAVE_AVAIL_LIST, payload: [] })
+    export const getannualleave = (postData) => {
+        return async (dispatch) => {
+            if (!postData) {
+                dispatch({ type: FETCH_LEAVE_AVAIL_LIST, payload: [] })
+                return
+            }
+            const payload = typeof postData === 'object' && postData !== null ? postData : { em_id: postData }
+            const result = await axioslogin.post(`/leaveRequestType/leavesetdata`, payload)
+            const { success, data } = result.data
+            if (success === 1) {
+                const leaveRows = Array.isArray(data?.[0]) ? data[0] : data
+                dispatch({ type: FETCH_LEAVE_AVAIL_LIST, payload: leaveRows || [] })
+            } else {
+                dispatch({ type: FETCH_LEAVE_AVAIL_LIST, payload: [] })
+            }
         }
     }
-}
 
-export const notify = (no) => {
-    return async (dispatch) => {
-        const result = await axioslogin.get(`/common/getnotifydata/${no}`)
-        const { success, data } = result.data
-        if (success === 1) {
-            dispatch({ type: FETCH_NOTIFYDETL, payload: data[0] })
-        } else {
-            dispatch({ type: FETCH_NOTIFYDETL, payload: [] })
+    export const notify = (no) => {
+        return async (dispatch) => {
+            const result = await axioslogin.get(`/common/getnotifydata/${no}`)
+            const { success, data } = result.data
+            if (success === 1) {
+                dispatch({ type: FETCH_NOTIFYDETL, payload: data[0] })
+            } else {
+                dispatch({ type: FETCH_NOTIFYDETL, payload: [] })
+            }
         }
     }
-}
 
-export const jondescription = (postData) => {
-    return async (dispatch) => {
-        const result = await axioslogin.post('/jobdescription/jobdesc', postData)
-        const { success, data } = result.data
-        if (success === 1) {
-            dispatch({ type: FETCH_JOB_DESCRIPTION, payload: data })
-        } else {
-            dispatch({ type: FETCH_JOB_DESCRIPTION, payload: [] })
+    export const jondescription = (postData) => {
+        return async (dispatch) => {
+            const result = await axioslogin.post('/jobdescription/jobdesc', postData)
+            const { success, data } = result.data
+            if (success === 1) {
+                dispatch({ type: FETCH_JOB_DESCRIPTION, payload: data })
+            } else {
+                dispatch({ type: FETCH_JOB_DESCRIPTION, payload: [] })
+            }
         }
     }
-}
 
-export const getContractDetlEmp = (id) => {
-    return async (dispatch) => {
-        const result = await axioslogin.get(`/common/getcontract/detl/${id}`)
-        const { success, data } = result.data
-        if (success === 1) {
-            dispatch({ type: FETCH_CONTRACT_DETL, payload: data })
-        } else {
-            dispatch({ type: FETCH_CONTRACT_DETL, payload: [] })
+    export const getContractDetlEmp = (id) => {
+        return async (dispatch) => {
+            const result = await axioslogin.get(`/common/getcontract/detl/${id}`)
+            const { success, data } = result.data
+            if (success === 1) {
+                dispatch({ type: FETCH_CONTRACT_DETL, payload: data })
+            } else {
+                dispatch({ type: FETCH_CONTRACT_DETL, payload: [] })
+            }
         }
     }
-}
 
-export const getSalaryInformation = (postData2) => {
-    return async (dispatch) => {
-        const result = await axioslogin.post('/empearndeduction/getwage', postData2)
-        const { success, data } = result.data
-        if (success === 1) {
-            dispatch({ type: FETCH_SALARY_DETL, payload: data[0] })
-        } else {
-            dispatch({ type: FETCH_SALARY_DETL, payload: [] })
+    export const getSalaryInformation = (postData2) => {
+        return async (dispatch) => {
+            const result = await axioslogin.post('/empearndeduction/getwage', postData2)
+            const { success, data } = result.data
+            if (success === 1) {
+                dispatch({ type: FETCH_SALARY_DETL, payload: data[0] })
+            } else {
+                dispatch({ type: FETCH_SALARY_DETL, payload: [] })
+            }
         }
     }
-}
 

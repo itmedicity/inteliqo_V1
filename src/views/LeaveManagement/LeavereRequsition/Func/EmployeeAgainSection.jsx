@@ -27,6 +27,7 @@ const EmployeeAgainSection = ({ section, employeeId, setEmployeeId, formSubmit }
     const [emid, setEmid] = useState(0)
     const state = useSelector((state) => state.hodBasedSectionNameList.sectionEmployeeName, _.isEqual);
     const filterEmployeeList = useMemo(() => state, [state]);
+    const commonSetting = useSelector((state) => state?.getCommonSettings);
 
     useEffect(() => {
         setEmployeeId(0);
@@ -42,17 +43,21 @@ const EmployeeAgainSection = ({ section, employeeId, setEmployeeId, formSubmit }
         dispatch({ type: GET_SELECTED_EMPLOYEE_LEAVE_REQUEST, payload: empData })
     }, [employeeId, dispatch, emid, GET_SELECTED_EMPLOYEE_LEAVE_REQUEST])
 
-    const getEmployeeId = useCallback((em_id) => {
+    const getEmployeeId = useCallback((em_id, em_no) => {
         setEmid(em_id)
-        const data = { em_id: em_id }
-        dispatch(getCreditedCasualLeave(em_id));
-        dispatch(getCreitedCommonLeave(data));
-        dispatch(getCreitedHolidayLeave(em_id));
+        const leavePost = {
+            em_no: em_no,
+            em_id: em_id,
+            leaveYear: commonSetting?.leaveyear
+        }
+        dispatch(getCreditedCasualLeave(leavePost));
+        dispatch(getCreitedCommonLeave(leavePost));
+        dispatch(getCreitedHolidayLeave(leavePost));
         dispatch(getCreitedCompansatoryOffLeave(em_id));
-        dispatch(getCreditedEarnLeave(em_id));
-        dispatch(getannualleave(em_id))
+        dispatch(getCreditedEarnLeave(leavePost));
+        dispatch(getannualleave(leavePost))
         dispatch(getEmployeeInformation(em_id))
-    }, [dispatch])
+    }, [dispatch, commonSetting])
 
 
     const handleChange = (event, newValue) => {
@@ -60,33 +65,6 @@ const EmployeeAgainSection = ({ section, employeeId, setEmployeeId, formSubmit }
     };
 
     return (
-        // <FormControl
-        //     fullWidth={true}
-        //     margin="dense"
-        //     size='small'
-        //     sx={{ minHeight: 10, p: 0 }}
-        // >
-        //     <Select
-        //         fullWidth
-        //         variant="outlined"
-        //         margin='dense'
-        //         size='small'
-        //         disabled={formSubmit}
-        //         value={employeeId}
-        //         onChange={(e) => setEmployeeId(e.target.value)}
-        //         sx={{ minHeight: 10, p: 0 }}
-        //     >
-        //         <MenuItem value={0} disabled>
-        //             Select Employee Name
-        //         </MenuItem>
-        //         {
-        //             emplList && emplList.map((val, index) => {
-        //                 return <MenuItem key={index} value={val.em_no} onClick={() => getEmployeeId(val.em_id)} >{val.em_name}</MenuItem>
-        //             })
-        //         }
-        //     </Select>
-        // </FormControl>
-
         <Select
             defaultValue={employeeId}
             onChange={handleChange}
@@ -96,7 +74,7 @@ const EmployeeAgainSection = ({ section, employeeId, setEmployeeId, formSubmit }
             <Option value={0}  >Select Employee Name</Option>
             {
                 emplList && emplList.map((val, index) => {
-                    return <Option key={index} value={val.em_no} onClick={() => getEmployeeId(val.em_id)} >{val.em_name}</Option>
+                    return <Option key={index} value={val.em_no} onClick={() => getEmployeeId(val.em_id, val.em_no)} >{val.em_name}</Option>
                 })
             }
         </Select>

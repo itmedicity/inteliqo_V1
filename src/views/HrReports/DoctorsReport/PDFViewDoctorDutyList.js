@@ -38,11 +38,10 @@ const generateDepartmentContent = (data = []) => {
     if (!dept || !dept.doctors) return acc;
 
     const rows = dept.doctors.map(doc => [
-      doc.sal_name +" "+ doc.em_name || "",
+      `${doc.sal_name ? `${doc.sal_name} ` : ""}${doc.em_name || ""}`.trim(),
       doc.shiftName || "",
       doc.dutyName || " ",
-      "",
-      
+      doc.remarks || "",
     ]);
     return acc.concat(createDepartmentSection(dept.dept_name || "", rows));
   }, []);

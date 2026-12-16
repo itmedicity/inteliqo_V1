@@ -1,16 +1,17 @@
 import { Box, Button, Tooltip } from '@mui/joy'
-import React, { lazy, memo, useState } from 'react'
+import React, { lazy, memo, useEffect, useState } from 'react'
 import CustomLayout from 'src/views/Component/MuiCustomComponent/CustomLayout'
 import DoctorDepartmentSection from '../DoctorDutyplan/Components/DoctorDepartmentSection'
 import EmployeeRightsDepartment from '../DoctorDutyplan/Components/EmployeeRightsDepartment'
 import SectionBasedDoctors from '../DoctorDutyplan/Components/SectionBasedDoctors'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
     getEmployeeInformation,
     getCreditedCasualLeave, getCreitedCommonLeave,
 } from 'src/redux/actions/LeaveReqst.action';
+import { setCommonSetting } from 'src/redux/actions/Common.Action';
 import { axioslogin } from 'src/views/Axios/Axios';
 import { warningNofity } from 'src/views/CommonCode/Commonfunc'
 import DoctorLeaveTypeSelect from './LeaveComponents/DoctorLeaveTypeSelect'
@@ -21,11 +22,16 @@ const ExaminLeave = lazy(() => import('./ExaminationLeave'))
 
 const LeaveRequest = () => {
     const dispatch = useDispatch()
+    const commonSetting = useSelector((state) => state?.getCommonSettings)
     const [dept, changeDept] = useState(0)
     const [section, changeSection] = useState(0)
     const [emply, getEmployee] = useState(0)
     const [leaveType, setLeaveType] = useState(0)
     const [requestType, setRequestType] = useState(0)
+
+    useEffect(() => {
+        dispatch(setCommonSetting())
+    }, [dispatch])
 
     const handleProcessLeveRequest = async () => {
         if (dept === 0 || section === 0 || emply === 0) {
@@ -37,8 +43,12 @@ const LeaveRequest = () => {
             const { success, data } = result.data;
             if (success === 1) {
                 const { em_no } = data[0]
-                dispatch(getCreditedCasualLeave(em_no)); //GET ALL CASUAL LEAVES 
-                dispatch(getCreitedCommonLeave(em_no)); //GET COMMON LEAVES
+                const leavePost = {
+                    em_no: em_no,
+                    leaveYear: commonSetting?.leaveyear
+                }
+                dispatch(getCreditedCasualLeave(leavePost)); //GET ALL CASUAL LEAVES 
+                dispatch(getCreitedCommonLeave(leavePost)); //GET COMMON LEAVES
             } else {
                 warningNofity("There Is No Employee Exist!")
             }

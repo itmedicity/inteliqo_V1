@@ -314,7 +314,7 @@ const EmployeeRecordEdit = () => {
             doctor_status: doctor === true ? 1 : 0,
             em_no: parseInt(empno),
             holiday_type: leaveprocesstype,
-            actual_doj: oldDoj === dateofjoining ? oldDoj : dateofjoining
+            actual_doj: oldDoj
         }
 
     }, [empno, salutation, empname, gender, dateofbirth, branch, dept, deptSect, institute, doct, region2,
