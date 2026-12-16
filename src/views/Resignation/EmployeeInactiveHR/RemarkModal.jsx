@@ -7,7 +7,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined';
 import MappingCheckbox from 'src/views/MuiComponents/MappingCheckbox';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { getEmployeeInformationLimited } from 'src/redux/reduxFun/reduxHelperFun';
 import { useSelector } from 'react-redux';
 
@@ -26,8 +26,8 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
     )
     const { emno, name, section, emid } = details;
     const [selectValue, setSelectValue] = useState(0)
-    const [absentDate, setAbsentDate] = useState(new Date())
-    const [resignDate, setResigndate] = useState(new Date())
+    const [absentDate, setAbsentDate] = useState(null)
+    const [resignDate, setResigndate] = useState(null)
 
 
     const confirmationArray = [
@@ -58,6 +58,23 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
     }, [data])
 
     const saveData = useCallback(async () => {
+        if (selectValue === 0) {
+            infoNofity("Please Select Unauthorized Absent or Inactive!")
+            return
+        }
+        if (selectValue === 1 && (!absentDate || !isValid(new Date(absentDate)))) {
+            infoNofity("Please Select Unauthorized Absent Date!")
+            return
+        }
+        if (selectValue === 2 && (!resignDate || !isValid(new Date(resignDate)))) {
+            infoNofity("Please Select Inactive Date!")
+            return
+        }
+        if (!reason || reason.trim() === '') {
+            infoNofity("Please Add Remark!")
+            return
+        }
+
         const postData = {
             em_id: emid,
             em_no: emno,
@@ -77,50 +94,44 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
             unauthorised_absent_date: selectValue === 1 ? format(new Date(absentDate), 'yyyy-MM-dd') : null,
             create_user: loginEmid
         }
-        if (reason === '') {
-            setOpen(false)
-            infoNofity("Please Add Remark!")
-        } else {
 
-            const duedeptdetl = dueDepartment.map((val) => {
-                return { deptcode: val.deptcode, deptname: val.deptdesc, emp_id: emid }
-            })
-            //inactive employee
-            const result = await axioslogin.post('/dueclearence', duedeptdetl)
+        const resetFields = () => {
+            setSelectValue(0)
+            setResigndate(null)
+            setAbsentDate(null)
+            setReason('')
+        }
+
+        const duedeptdetl = dueDepartment.map((val) => {
+            return { deptcode: val.deptcode, deptname: val.deptdesc, emp_id: emid }
+        })
+        //inactive employee
+        const result = await axioslogin.post('/dueclearence', duedeptdetl)
+        const { success } = result.data
+        if (success === 1) {
+            const result = await axioslogin.patch('/Resignation/Inactiveemp', postData)
             const { success } = result.data
-            if (success === 1) {
-                const result = await axioslogin.patch('/Resignation/Inactiveemp', postData)
+            if (success === 2) {
+                const result = await axioslogin.post('/empmast/insert/inactive', inactivedata)
                 const { success } = result.data
-                if (success === 2) {
-                    const result = await axioslogin.post('/empmast/insert/inactive', inactivedata)
-                    const { success } = result.data
-                    if (success === 1) {
-                        setOpen(false)
-                        succesNofity("Employee Inactivated")
-                        setCount(Math.random())
-                        setSelectValue(0)
-                        setResigndate(new Date())
-                        setAbsentDate(new Date())
-                    } else {
-                        errorNofity("Error While Inactive Log List ")
-                        setSelectValue(0)
-                        setResigndate(new Date())
-                        setAbsentDate(new Date())
-                    }
-                } else {
+                if (success === 1) {
                     setOpen(false)
-                    errorNofity("Error while Inactive Employee")
-                    setSelectValue(0)
-                    setResigndate(new Date())
-                    setAbsentDate(new Date())
+                    succesNofity("Employee Inactivated")
+                    setCount(Math.random())
+                    resetFields()
+                } else {
+                    errorNofity("Error While Inactive Log List ")
+                    resetFields()
                 }
             } else {
                 setOpen(false)
-                errorNofity("Add Due Clearence Department to this Department Section")
-                setSelectValue(0)
-                setResigndate(new Date())
-                setAbsentDate(new Date())
+                errorNofity("Error while Inactive Employee")
+                resetFields()
             }
+        } else {
+            setOpen(false)
+            errorNofity("Add Due Clearence Department to this Department Section")
+            resetFields()
         }
     }, [emid, reason, emno, setCount, setOpen, dueDepartment, selectValue,
         absentDate, loginEmid, resignDate])
@@ -219,7 +230,7 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
                     selectValue === 1 ? <Box sx={{ display: 'flex', flex: 1, flexDirection: 'row', alignItems: 'center', }} >
 
                         <Box sx={{ display: 'flex', px: 0.5, alignItems: 'center' }} >
-                            <Typography color="danger" level="title-sm" variant="plain" flexGrow={1} paddingX={2} >Unauthorized Absent Date</Typography>
+                            <Typography color="danger" level="title-sm" variant="plain" flexGrow={1} paddingX={2} >Unauthorized Absent Date *</Typography>
                             <LocalizationProvider dateAdapter={AdapterDateFns}>
                                 <DatePicker
                                     views={['day']}
@@ -229,7 +240,7 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
                                     onChange={setAbsentDate}
                                     renderInput={({ inputRef, inputProps, InputProps }) => (
                                         <Box sx={{ display: 'flex', alignItems: 'center', }}>
-                                            <Input ref={inputRef} {...inputProps} style={{ width: '80%' }} disabled={true} />
+                                            <Input ref={inputRef} {...inputProps} placeholder="Select Date" style={{ width: '80%' }} disabled={true} />
                                             {InputProps?.endAdornment}
                                         </Box>
                                     )}
@@ -239,25 +250,28 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
                     </Box> : null
                 }
                 {
-                    selectValue === 2 ? <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', }} >
-                        <LocalizationProvider dateAdapter={AdapterDateFns}>
-                            <DatePicker
-                                views={['day']}
-                                maxDate={new Date()}
-                                value={resignDate}
-                                inputFormat="dd-MM-yyyy"
-                                size="small"
-                                onChange={(newValue) => {
-                                    setResigndate(newValue);
-                                }}
-                                renderInput={({ inputRef, inputProps, InputProps }) => (
-                                    <Box sx={{ display: 'flex', alignItems: 'center', }}>
-                                        <Input ref={inputRef} {...inputProps} style={{ width: '80%' }} disabled={true} />
-                                        {InputProps?.endAdornment}
-                                    </Box>
-                                )}
-                            />
-                        </LocalizationProvider>
+                    selectValue === 2 ? <Box sx={{ display: 'flex', flex: 1, flexDirection: 'row', alignItems: 'center', }} >
+                        <Box sx={{ display: 'flex', px: 0.5, alignItems: 'center' }} >
+                            <Typography color="danger" level="title-sm" variant="plain" flexGrow={1} paddingX={2} >Inactive Date *</Typography>
+                            <LocalizationProvider dateAdapter={AdapterDateFns}>
+                                <DatePicker
+                                    views={['day']}
+                                    maxDate={new Date()}
+                                    value={resignDate}
+                                    inputFormat="dd-MM-yyyy"
+                                    size="small"
+                                    onChange={(newValue) => {
+                                        setResigndate(newValue);
+                                    }}
+                                    renderInput={({ inputRef, inputProps, InputProps }) => (
+                                        <Box sx={{ display: 'flex', alignItems: 'center', }}>
+                                            <Input ref={inputRef} {...inputProps} placeholder="Select Date" style={{ width: '80%' }} disabled={true} />
+                                            {InputProps?.endAdornment}
+                                        </Box>
+                                    )}
+                                />
+                            </LocalizationProvider>
+                        </Box>
                     </Box> : null
                 }
                 <Box sx={{ pt: 0.5 }} >
@@ -267,6 +281,7 @@ const RemarkModal = ({ open, setOpen, data, setCount, dueDepartment }) => {
                         sx={{ minHeight: 150, width: '100%' }}
                         placeholder="Reason for Inactive / Resignation"
                         variant="outlined"
+                        value={reason}
                         onChange={(e) => setReason(e.target.value)}
                     />
                     <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', pt: 2 }}>

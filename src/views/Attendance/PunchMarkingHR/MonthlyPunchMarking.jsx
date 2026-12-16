@@ -88,8 +88,7 @@ const MonthlyPunchMarking = () => {
             //GET PUNCHMARKING DATA FROM table 
             const getPunchMarkingHr_table = await axioslogin.post('/payrollprocess/getPunchMarkingHrFull/', getPunchMarkTablePostData);
             const { succ, data } = getPunchMarkingHr_table.data;
-
-            if (succ === 1 && deptSectionData?.length === data?.length) {
+            if (succ === 1 && deptSectionData?.length <= data?.length) {
                 // IF DATA
                 const punchMarkingTableData = data;
                 const findDept = [...new Set(deptSectionData?.map(e => e.dept_id))]?.map((dept) => {
@@ -103,7 +102,7 @@ const MonthlyPunchMarking = () => {
                 })
                 setDeptList(findDept)
                 setOpenBkDrop(false)
-            } else if (succ === 1 && deptSectionData?.length !== data?.length) {
+            } else if (succ === 1 ) {
                 // ALREADY INSERTED BUT NEW SECTIONS ADDED
                 const uniqueObjects = deptSectionData.filter(
                     obj1 => !data.some(obj2 => obj2.deptsec_slno === obj1.sect_id)

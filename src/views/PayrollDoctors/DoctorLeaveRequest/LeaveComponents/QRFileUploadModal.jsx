@@ -25,7 +25,7 @@ import ImageIcon from '@mui/icons-material/Image'
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile'
 import { axioslogin } from 'src/views/Axios/Axios'
 import { errorNofity, succesNofity, warningNofity } from 'src/views/CommonCode/Commonfunc'
-import { API_URL } from 'src/views/Constant/Static'
+import { API_URL, QR_URL } from 'src/views/Constant/Static'
 import { socket } from 'src/ws/socket'
 
 const QRFileUploadModal = ({ open, setOpen, sessionId, onFilesUpdated }) => {
@@ -36,7 +36,8 @@ const QRFileUploadModal = ({ open, setOpen, sessionId, onFilesUpdated }) => {
   const fileInputRef = useRef(null)
 
   // Construct mobile upload URL
-  const mobileUrl = `${window.location.protocol}//${window.location.host}/test/MobileFileUpload/${sessionId}`
+  // const mobileUrl = `${window.location.protocol}//${window.location.host}/test/MobileFileUpload/${sessionId}`;
+  const mobileUrl = `${QR_URL}/MobileFileUpload/${sessionId}`;
 
   // Fetch already uploaded files for this session
   const fetchUploadedFiles = useCallback(
@@ -65,7 +66,6 @@ const QRFileUploadModal = ({ open, setOpen, sessionId, onFilesUpdated }) => {
 
     const handleDoctorFilesUploaded = (response) => {
       if (response?.success === 1) {
-        console.log('New doctor files uploaded:', response.data)
 
         // Fetch updated files for this session
         fetchUploadedFiles(true)

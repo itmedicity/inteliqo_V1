@@ -1,15 +1,11 @@
-import { Avatar, Box, Button, Grid, Tooltip, Typography } from '@mui/joy'
+import { Box, Button,  Tooltip } from '@mui/joy'
 import React, { lazy, memo, useCallback, useEffect, useState } from 'react'
 import CustomLayout from 'src/views/Component/MuiCustomComponent/CustomLayout'
 import InputComponent from 'src/views/MuiComponents/JoyComponent/InputComponent'
 import SearchIcon from '@mui/icons-material/Search';
 import { warningNofity } from 'src/views/CommonCode/Commonfunc';
 import { axioslogin } from 'src/views/Axios/Axios';
-import { Paper } from '@mui/material';
-import CurrencyExchangeIcon from '@mui/icons-material/CurrencyExchange';
-import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import { useDispatch } from 'react-redux';
-import { getannualleave } from 'src/redux/actions/Profile.action';
 import { getCreditedCasualLeave, getCreditedEarnLeave, getCreitedCommonLeave } from 'src/redux/actions/LeaveReqst.action';
 import { format, startOfMonth, subMonths } from 'date-fns';
 

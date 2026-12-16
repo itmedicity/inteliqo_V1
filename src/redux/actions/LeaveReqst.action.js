@@ -112,8 +112,9 @@ export const getEmployeeApprovalLevel = (id) => async (dispatch) => {
 
 // GET THE CRDITED CASUAL LEAVES 
 
-export const getCreditedCasualLeave = (id) => async (dispatch) => {
-    const result = await axioslogin.get(`/yearleaveprocess/allwbleCL/${id}`);
+export const getCreditedCasualLeave = (postData) => async (dispatch) => {
+    const payload = typeof postData === 'object' && postData !== null ? postData : { em_no: postData }
+    const result = await axioslogin.post(`/yearleaveprocess/allwbleCL`, payload);
     const { success, data } = result.data
     if (success === 1) {
         dispatch({ type: FETCH_CREDITED_CASUAL_LEAVE_DETL, payload: data })
@@ -124,8 +125,9 @@ export const getCreditedCasualLeave = (id) => async (dispatch) => {
 
 // GET THE CRDITED COMMON LEAVES 
 
-export const getCreitedCommonLeave = (id) => async (dispatch) => {
-    const result = await axioslogin.get(`/yearleaveprocess/allowablcommon/allowableconleave/data/${id}`);
+export const getCreitedCommonLeave = (postData) => async (dispatch) => {
+    const payload = typeof postData === 'object' && postData !== null ? postData : { em_no: postData }
+    const result = await axioslogin.post(`/yearleaveprocess/allowablcommon/allowableconleave/data`, payload);
     const { success, data } = result.data;
     if (success === 1) {
         dispatch({ type: FETCH_CREDITED_COMMON_LEAVE, payload: data })
@@ -136,8 +138,9 @@ export const getCreitedCommonLeave = (id) => async (dispatch) => {
 
 // GET THE HOLIDAY LEAVES
 
-export const getCreitedHolidayLeave = (id) => async (dispatch) => {
-    const result = await axioslogin.get(`/yearleaveprocess/allowableholiday/${id}`);
+export const getCreitedHolidayLeave = (postData) => async (dispatch) => {
+    const payload = typeof postData === 'object' && postData !== null ? postData : { em_no: postData }
+    const result = await axioslogin.post(`/yearleaveprocess/allowableholiday`, payload);
     const { success, data } = result.data;
     if (success === 1) {
         dispatch({ type: FETCH_CREDITED_HOLIDAYS_LEAVE, payload: data })
@@ -160,8 +163,9 @@ export const getCreitedCompansatoryOffLeave = (id) => async (dispatch) => {
 
 // GET THE EARN LEAVES
 
-export const getCreditedEarnLeave = (id) => async (dispatch) => {
-    const result = await axioslogin.get(`/yearleaveprocess/allowableholiday/allowableearnleave/data/${id}`);
+export const getCreditedEarnLeave = (postData) => async (dispatch) => {
+    const payload = typeof postData === 'object' && postData !== null ? postData : { em_no: postData }
+    const result = await axioslogin.post(`/yearleaveprocess/allowableholiday/allowableearnleave/data`, payload);
     const { success, data } = result.data;
     if (success === 1) {
         dispatch({ type: FETCH_CREDITED_EARNLEAVE_OFF_LEAVE, payload: data })

@@ -76,13 +76,18 @@ const LeaveRequestEmployeeSelection = ({ setRequestType }) => {
         if (sectionID === 0 || emNo === 0 || emID === 0) {
             warningNofity("Please Check for Any Selection")
         } else {
+            const leavePost = {
+                em_no: emNo,
+                em_id: emID,
+                leaveYear: commonSetting?.leaveyear
+            }
             //  GET ALL ELIGIBLE LEAVES INFORMATION FROM DATA BASE
-            dispatch(getCreditedCasualLeave(emNo)); //GET ALL CASUAL LEAVES 
-            dispatch(getCreitedCommonLeave(emNo)); //GET COMMON LEAVES
-            dispatch(getCreitedHolidayLeave(emNo)); // GET ALL HOLIDAYS LEAVES
+            dispatch(getCreditedCasualLeave(leavePost)); //GET ALL CASUAL LEAVES 
+            dispatch(getCreitedCommonLeave(leavePost)); //GET COMMON LEAVES
+            dispatch(getCreitedHolidayLeave(leavePost)); // GET ALL HOLIDAYS LEAVES
             // dispatch(getCreitedCompansatoryOffLeave(emID)); // GET COMPANSATORY OFF LEAVES
-            dispatch(getCreditedEarnLeave(emNo)); // GET ALL EARN LEAVES
-            dispatch(getannualleave(emID))  //GET ALL LEAVES COUNT
+            dispatch(getCreditedEarnLeave(leavePost)); // GET ALL EARN LEAVES
+            dispatch(getannualleave(leavePost))  //GET ALL LEAVES COUNT
             dispatch(getEmployeeInformation(emID)) // LEAVE REQUESTED EMPLOYEE PERSONAL INFORMATION
             dispatch(getEmployeeApprovalLevel(emID))
             const postData = {
