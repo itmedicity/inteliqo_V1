@@ -56,11 +56,67 @@ const EmpPunchReport = () => {
         }
     }, [dept, deptSect, fromdate, todate])
 
+    const buildPunchReportRows = useCallback((masterData = [], punchData = []) => {
+        const mapped = masterData?.map((row) => {
+            const shiftIn = `${format(new Date(row.duty_day), 'yyyy-MM-dd')} ${format(new Date(row.shift_in), 'HH:mm')}`;
+            const shiftOut = row.shft_cross_day === 0
+                ? `${format(new Date(row.duty_day), 'yyyy-MM-dd')} ${format(new Date(row.shift_out), 'HH:mm')}`
+                : `${format(addDays(new Date(row.duty_day), 1), 'yyyy-MM-dd')} ${format(new Date(row.shift_out), 'HH:mm')}`;
+            return {
+                dept_name: row?.dept_name,
+                duty_day: row?.duty_day,
+                em_id: row?.em_id ?? row?.emp_id,
+                em_name: row?.em_name,
+                em_no: row?.em_no,
+                sect_name: row?.sect_name,
+                shft_cross_day: row?.shft_cross_day,
+                shift_id: row?.shift_id,
+                shift_in: shiftIn,
+                shift_out: shiftOut
+            };
+        });
+
+        const withPunches = mapped.map((row) => {
+            const correspondingPunches = punchData.filter((punch) => {
+                const sameEmp = row.em_id && punch.em_id
+                    ? parseInt(punch.em_id) === parseInt(row.em_id)
+                    : parseInt(punch.emp_code) === parseInt(row.em_no);
+                return (
+                    sameEmp &&
+                    new Date(punch.punch_time).toDateString() === new Date(row.duty_day).toDateString()
+                );
+            });
+            return {
+                ...row,
+                new_field: correspondingPunches.map((punch) => punch.punch_time)
+            };
+        });
+
+        return withPunches.sort((a, b) => new Date(a.duty_day) - new Date(b.duty_day));
+    }, []);
+
     const getData = useCallback(async (e) => {
         e.preventDefault();
         setDropOpen(true)
-        if (Empno !== 0 && fromdate !== '' && todate !== '') {
-            const result = await axioslogin.post(`/ReligionReport/punchReport`, postData)
+        if (Number(Empno) > 0 && fromdate !== '' && todate !== '') {
+            const empResult = await axioslogin.get(`/empmast/databyempno/getemid/${parseInt(Empno)}`)
+            const { data: empList, success: empSuccess } = empResult.data
+            const activeEmp = empSuccess === 1 && Array.isArray(empList)
+                ? (empList.find((item) => item.em_status === 1) ?? empList[0])
+                : null
+
+            if (!activeEmp?.em_id) {
+                setTableData([])
+                warningNofity("No Employee Exist In The Employee Number")
+                setDropOpen(false)
+                return
+            }
+
+            const empPostData = {
+                ...postData,
+                em_id: activeEmp.em_id
+            }
+            const result = await axioslogin.post(`/ReligionReport/punchReport`, empPostData)
             const { data: firstApiData, success } = result.data
             if (success === 1) {
                 setDept(0)
@@ -68,46 +124,19 @@ const EmpPunchReport = () => {
                 setEmpNo(0)
                 Setfromdate('')
                 Settodate('')
-                const result = await axioslogin.post(`/ReligionReport/punchReportmaster`, postData)
-                const { data, success } = result.data
-                if (success === 1) {
-                    const setData = data?.map((data) => {
-                        let shiftIn = `${format(new Date(data.duty_day), 'yyyy-MM-dd')} ${format(new Date(data.shift_in), 'HH:mm')}`;
-                        let shiftOut = data.shft_cross_day === 0 ? `${format(new Date(data.duty_day), 'yyyy-MM-dd')} ${format(new Date(data.shift_out), 'HH:mm')}` :
-                            `${format(addDays(new Date(data.duty_day), 1), 'yyyy-MM-dd')} ${format(new Date(data.shift_out), 'HH:mm')}`;
-                        return {
-
-                            dept_name: data?.dept_name,
-                            duty_day: data?.duty_day,
-                            em_name: data?.em_name,
-                            em_no: data?.em_no,
-                            sect_name: data?.sect_name,
-                            shft_cross_day: data?.shft_cross_day,
-                            shift_id: data?.shift_id,
-                            shift_in: shiftIn,
-                            shift_out: shiftOut
-
-                        }
-                    })
-
-                    const updatedSecondApiData = setData.map(data => {
-                        const correspondingFirstData = firstApiData.filter(firstApiData => {
-                            return (
-                                parseInt(firstApiData.emp_code) === data.em_no &&
-                                new Date(firstApiData.punch_time).toDateString() === new Date(data.duty_day).toDateString()
-                            );
-                        });
-                        return {
-                            ...data,
-                            new_field: correspondingFirstData.map(data => data.punch_time)
-                        };
-                    });
-                    const array = updatedSecondApiData.sort((a, b) => new Date(a.duty_day) - new Date(b.duty_day));
-
-                    setTableData(array)
-                    setDropOpen(false)
+                const masterResult = await axioslogin.post(`/ReligionReport/punchReportmaster`, empPostData)
+                const { data, success: masterSuccess } = masterResult.data
+                if (masterSuccess === 1) {
+                    setTableData(buildPunchReportRows(data, firstApiData))
+                } else {
+                    setTableData([])
+                    warningNofity("No Punch Master Data Found")
                 }
+            } else {
+                setTableData([])
+                warningNofity("No Punch Data Found")
             }
+            setDropOpen(false)
         }
         else if (dept !== 0 && deptSect !== 0 && fromdate !== '' && todate !== '') {
             const result = await axioslogin.post(`/ReligionReport/punchReportdep`, postDataDep)
@@ -118,49 +147,19 @@ const EmpPunchReport = () => {
                 setEmpNo(0)
                 Setfromdate('')
                 Settodate('')
-                const result = await axioslogin.post(`/ReligionReport/punchReportmasterdep`, postDataDep)
-                const { data, success } = result.data
-                if (success === 1) {
-                    const setData = data?.map((data) => {
-                        let shiftIn = `${format(new Date(data.duty_day), 'yyyy-MM-dd')} ${format(new Date(data.shift_in), 'HH:mm')}`;
-                        let shiftOut = data.shft_cross_day === 0 ? `${format(new Date(data.duty_day), 'yyyy-MM-dd')} ${format(new Date(data.shift_out), 'HH:mm')}` :
-                            `${format(addDays(new Date(data.duty_day), 1), 'yyyy-MM-dd')} ${format(new Date(data.shift_out), 'HH:mm')}`;
-                        return {
-
-                            dept_name: data?.dept_name,
-                            duty_day: data?.duty_day,
-                            em_name: data?.em_name,
-                            em_no: data?.em_no,
-                            sect_name: data?.sect_name,
-                            shft_cross_day: data?.shft_cross_day,
-                            shift_id: data?.shift_id,
-                            shift_in: shiftIn,
-                            shift_out: shiftOut
-
-                        }
-                    })
-
-
-                    const updatedSecondApiData = setData.map(data => {
-                        const correspondingFirstData = firstApiData.filter(firstApiData => {
-                            return (
-                                parseInt(firstApiData.emp_code) === data.em_no &&
-                                new Date(firstApiData.punch_time).toDateString() === new Date(data.duty_day).toDateString()
-                            );
-                        });
-                        return {
-                            ...data,
-                            new_field: correspondingFirstData.map(data => data.punch_time)
-                        };
-                    });
-                    const array = updatedSecondApiData.sort((a, b) => new Date(a.duty_day) - new Date(b.duty_day));
-
-                    setTableData(array)
-                    // setTableData(updatedSecondApiData)
-                    setDropOpen(false)
+                const masterResult = await axioslogin.post(`/ReligionReport/punchReportmasterdep`, postDataDep)
+                const { data, success: masterSuccess } = masterResult.data
+                if (masterSuccess === 1) {
+                    setTableData(buildPunchReportRows(data, firstApiData))
+                } else {
+                    setTableData([])
+                    warningNofity("No Punch Master Data Found")
                 }
+            } else {
+                setTableData([])
+                warningNofity("No Punch Data Found")
             }
-
+            setDropOpen(false)
         }
         else {
             setDept(0)
@@ -170,7 +169,7 @@ const EmpPunchReport = () => {
             warningNofity("Please Enter from date and to date")
             setDropOpen(false)
         }
-    }, [Empno, fromdate, todate, postData, postDataDep, dept, deptSect])
+    }, [Empno, fromdate, todate, postData, postDataDep, dept, deptSect, buildPunchReportRows])
 
     const handleIconClick = useCallback(() => {
         if (tableData.length > 0) {

@@ -177,7 +177,7 @@ const DepartmentWisePunchView = () => {
   return (
     <>
       <CustomBackDrop open={drop} text="Your Request Is Processing. Please Wait..." />
-      <CustomLayout title="Doctor Punch View" displayClose={true}>
+      <CustomLayout title="Doctor Punch Report" displayClose={true}>
         <Paper sx={{ display: 'flex', flex: 1, px: 0.8, mt: 0.3, flexDirection: 'column' }}>
           <Box sx={{ display: 'flex', flex: 1, px: 0.8, mt: 0.3 }}>
             <Box

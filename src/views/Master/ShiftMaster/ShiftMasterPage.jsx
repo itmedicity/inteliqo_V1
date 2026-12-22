@@ -3,22 +3,22 @@ import Timepicker from 'src/views/Component/Timepicker';
 import MinutePicker from 'src/views/Component/MinutePicker';
 import moment from 'moment';
 import { axioslogin } from 'src/views/Axios/Axios';
-import { getTotalShiftHours, succesNofity, warningNofity } from 'src/views/CommonCode/Commonfunc';
-import { addDays, addHours, differenceInMinutes, subHours } from 'date-fns';
+import { errorNofity, getTotalShiftHours, succesNofity, warningNofity } from 'src/views/CommonCode/Commonfunc';
+import { addHours, subHours } from 'date-fns';
 import MasterLayout from '../MasterComponents/MasterLayout'
 import { ToastContainer } from 'react-toastify';
-import { Box, Button, Grid, Option, Select, Typography } from '@mui/joy';
+import { Box, Button, CssVarsProvider, Grid, Option, Select, Typography } from '@mui/joy';
 import { Paper } from '@mui/material';
 import InputComponent from 'src/views/MuiComponents/JoyComponent/InputComponent'
 import JoyCheckbox from 'src/views/MuiComponents/JoyComponent/JoyCheckbox'
 import { memo } from 'react';
 import SaveIcon from '@mui/icons-material/Save';
 import { useMemo } from 'react';
+import ShiftMasterTable from './ShiftMasterTable';
 
 const ShiftMasterPage = () => {
 
     const [count, setCount] = useState(0)
-
 
     //use State For Check In
     const [checkIn, setCheckIn] = useState(new Date());
@@ -52,19 +52,8 @@ const ShiftMasterPage = () => {
     const [Secondhalfcheckin, setSecondhalfcheckin] = useState(new Date());
     //use State For second Half Check Out
     const [Secondhalfcheckout, SetSecondhalfcheckout] = useState(new Date());
-    const [crossday, setCrossday] = useState(0)
-    const [dutyday, setDutyday] = useState(0)
-    const [earlyincalculation, setearlyincalculation] = useState(1)
-    const [earlyoutcalculation, setearlyoutcalculation] = useState(1)
-
-
-
-
-
-
 
     const SetcheckInTime = (val) => {
-        console.log(val);
         setCheckIn(val)
         const result = subHours(new Date(val), 8)
         setcheckInStart(result)
@@ -78,18 +67,6 @@ const ShiftMasterPage = () => {
         const result2 = addHours(new Date(val), 8)
         setcheckOutEnd(result2)
     }
-    // const SetcheckInTimeStart = (val) => {
-    //     setcheckInStart(val)
-    // }
-    // const SetcheckInTimeEnd = (val) => {
-    //     setcheckInEnd(val)
-    // }
-    // const SetcheckoutTimeStart = (val) => {
-    //     setcheckOutStart(val)
-    // }
-    // const SetcheckoutTimeEnd = (val) => {
-    //     setcheckOutEnd(val)
-    // }
     const SetBreakTimestart = (val) => {
         setBreakStart(val)
     }
@@ -123,23 +100,12 @@ const ShiftMasterPage = () => {
         SetSecondhalfcheckout(val)
     }
     //FUNCTION TO GET TO TOMORROW DATE
-    const nextdate = addDays(new Date(checkOut), crossday);
-    const checkoutstartcrossday = addDays(new Date(checkOutStart), crossday);
-    const checkoutendcrossday = addDays(new Date(checkOutEnd), crossday);
-
-    console.log(nextdate);
+    const nextdate = new Date(new Date(checkOut).setDate(new Date().getDate() + 1));
+    const checkoutstartcrossday = new Date(new Date(checkOutStart).setDate(new Date().getDate() + 1));
+    const checkoutendcrossday = new Date(new Date(checkOutEnd).setDate(new Date().getDate() + 1));
 
     //use State for Setting Initial State
-    const [formData, setFormData] = useState({
-        shift_name: "",
-        shift_code: "",
-        shift_status: true,
-        nightoff: false,
-        twenty_four: false
-    })
-    const { shift_name, shift_code, shift_status, nightoff, twenty_four } = formData
-
-    const defaultState = {
+    const defaultState = useMemo(() => ({
         shift_name: "",
         shift_code: "",
         crossday: '0',
@@ -149,13 +115,26 @@ const ShiftMasterPage = () => {
         shift_status: true,
         nightoff: false,
         twenty_four: false
-    }
+    }), [])
+
+    const [formData, setFormData] = useState(defaultState)
+    const {
+        shift_name,
+        shift_code,
+        crossday,
+        dutyday,
+        earlyincalculation,
+        earlyoutcalculation,
+        shift_status,
+        nightoff,
+        twenty_four,
+    } = formData
 
     //getting form Data
-    const updateShiftmasterData = useCallback(async (e) => {
+    const updateShiftmasterData = useCallback((e) => {
         const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-        setFormData({ ...formData, [e.target.name]: value })
-    }, [formData])
+        setFormData((prev) => ({ ...prev, [e.target.name]: value }))
+    }, [])
 
     //caslculating the shift duration in minutes
     const x = moment(checkIn).format("YYYY-MM-DD HH:mm:ss")
@@ -163,9 +142,6 @@ const ShiftMasterPage = () => {
     const y = moment(checkOut).format("YYYY-MM-DD HH:mm:ss")
     const yy = moment(y)
     const shiftduration = getTotalShiftHours(xx, yy)
-
-    console.log(shiftduration);
-    console.log(differenceInMinutes(new Date(checkOut), new Date(checkIn)));
 
     //shiftduration in minutes if crossday is 1
     const n = moment(checkIn).format("YYYY-MM-DD HH:mm:ss")
@@ -207,7 +183,7 @@ const ShiftMasterPage = () => {
             first_half_out: moment(firsthalfcheckout).format("YYYY-MM-DD HH:mm:ss"),
             second_half_in: moment(Secondhalfcheckin).format("YYYY-MM-DD HH:mm:ss"),
             second_half_out: moment(Secondhalfcheckout).format("YYYY-MM-DD HH:mm:ss"),
-            shift_duration_in_min: crossday === '1' ? shiftdurationforcrossday : differenceInMinutes(new Date(checkOut), new Date(checkIn)),
+            shift_duration_in_min: crossday === '1' ? shiftdurationforcrossday : shiftduration,
             shift_start_in_min: checkinminutes,
             shift_end_in_min: crossday === '1' ? checkoutminutescrossday : checkoutinminutes,
             night_off_flag: nightoff === false ? 0 : 1,
@@ -223,40 +199,39 @@ const ShiftMasterPage = () => {
     //saving shift master
     const submitFormData = useCallback(async (e) => {
         e.preventDefault()
-
-
-
-        console.log(postData);
-
-
-
-        // const result = await axioslogin.post('/shift', postData)
-        // const { success, message } = result.data
-        // if (success === 1) {
-        //     succesNofity(message)
-        //     setFormData(defaultState)
-        //     setCount(count + 1)
-        //     setCheckIn(new Date())
-        //     setCheckOut(new Date())
-        //     setcheckInStart(new Date())
-        //     setcheckInEnd(new Date())
-        //     setcheckOutStart(new Date())
-        //     setcheckOutEnd(new Date())
-        //     setBreakStart(new Date())
-        //     setBreakEnd(new Date())
-        //     setEarlyIn(new Date())
-        //     setEarlyOut(new Date())
-        //     setLateIn(new Date())
-        //     setLateOut(new Date())
-        //     setfirsthalfcheckin(new Date())
-        //     setfirsthalfcheckout(new Date())
-        //     setSecondhalfcheckin(new Date())
-        //     SetSecondhalfcheckout(new Date())
-        // }
-        // else {
-        //     warningNofity(message)
-        // }
-    }, [postData])
+        const result = await axioslogin.post('/shift', postData)
+        const { success, message } = result.data
+        if (success === 1) {
+            succesNofity(message)
+            setFormData(defaultState)
+            setCount((prev) => prev + 1)
+            setCheckIn(new Date())
+            setCheckOut(new Date())
+            setcheckInStart(new Date())
+            setcheckInEnd(new Date())
+            setcheckOutStart(new Date())
+            setcheckOutEnd(new Date())
+            setBreakStart(new Date())
+            setBreakEnd(new Date())
+            setEarlyIn(new Date())
+            setEarlyOut(new Date())
+            setLateIn(new Date())
+            setLateOut(new Date())
+            setfirsthalfcheckin(new Date())
+            setfirsthalfcheckout(new Date())
+            setSecondhalfcheckin(new Date())
+            SetSecondhalfcheckout(new Date())
+        }
+        else if (success === 2) {
+            warningNofity(message)
+        }
+        else if (success === 7) {
+            warningNofity(message)
+        }
+        else {
+            errorNofity(message)
+        }
+    }, [postData, defaultState])
 
     return (
         <>
@@ -297,7 +272,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={checkIn}
-                                                    changetextvalue={(e) => setCheckIn(e)}
+                                                    changetextvalue={(e) => SetcheckInTime(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -310,7 +285,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={checkOut}
-                                                    changetextvalue={(e) => setCheckOut(e)}
+                                                    changetextvalue={(e) => SetcheckOutTime(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -382,14 +357,16 @@ const ShiftMasterPage = () => {
                                                 <Select
                                                     value={crossday}
                                                     onChange={(event, newValue) => {
-                                                        setCrossday(newValue);
+                                                        if (newValue !== null) {
+                                                            setFormData((prev) => ({ ...prev, crossday: newValue }))
+                                                        }
                                                     }}
                                                     size='sm'
                                                     variant='outlined'
                                                 >
-                                                    <Option value={0}>0</Option>
-                                                    <Option value={1}>1</Option>
-                                                    <Option value={2}>2</Option>
+                                                    <Option value="0">0</Option>
+                                                    <Option value="1">1</Option>
+                                                    <Option value="2">2</Option>
                                                 </Select>
                                             </Box>
                                         </Box>
@@ -402,13 +379,17 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Select
                                                     value={dutyday}
-                                                    onChange={(event, newValue) => setDutyday(event, newValue)}
+                                                    onChange={(event, newValue) => {
+                                                        if (newValue !== null) {
+                                                            setFormData((prev) => ({ ...prev, dutyday: newValue }))
+                                                        }
+                                                    }}
                                                     size='sm'
                                                     variant='outlined'
                                                 >
-                                                    <Option value={0}>1</Option>
-                                                    <Option value={1}>2</Option>
-                                                    <Option value={2}>3</Option>
+                                                    <Option value="1">1</Option>
+                                                    <Option value="2">2</Option>
+                                                    <Option value="3">3</Option>
                                                 </Select>
                                             </Box>
                                         </Box>
@@ -423,7 +404,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={BreakStart}
-                                                    changetextvalue={(e) => setBreakStart(e)}
+                                                    changetextvalue={(e) => SetBreakTimestart(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -436,7 +417,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={Breakend}
-                                                    changetextvalue={(e) => setBreakEnd(e)}
+                                                    changetextvalue={(e) => SetBreakTimeend(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -451,14 +432,24 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Select
                                                     value={earlyincalculation}
-                                                    onChange={(event, newValue) => setearlyincalculation(event, newValue)}
+                                                    onChange={(event, newValue) => {
+                                                        if (newValue !== null) {
+                                                            setFormData((prev) => ({ ...prev, earlyincalculation: newValue }))
+                                                        }
+                                                    }}
                                                     size='sm'
                                                     variant='outlined'
                                                 >
-                                                    <Option value={1}>Calculate As Normal Work Day</Option>
-                                                    <Option value={2}>Calculate As Over Time</Option>
-                                                    <Option value={3}>Calculate As Weekend Over Time</Option>
+                                                    <Option value="1">Calculate As Normal Work Day</Option>
+                                                    <Option value="2">Calculate As Over Time</Option>
+                                                    <Option value="3">Calculate As Weekend Over Time</Option>
                                                 </Select>
+                                            </Box>
+                                            <Box sx={{ ml: 0.5 }}>
+                                                <MinutePicker
+                                                    value={EarlyIn}
+                                                    changeMinuteValue={(e) => setEarlyInTime(e)}
+                                                />
                                             </Box>
                                         </Box>
                                     </Box>
@@ -470,14 +461,24 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Select
                                                     value={earlyoutcalculation}
-                                                    onChange={(event, newValue) => setearlyoutcalculation(newValue)}
+                                                    onChange={(event, newValue) => {
+                                                        if (newValue !== null) {
+                                                            setFormData((prev) => ({ ...prev, earlyoutcalculation: newValue }))
+                                                        }
+                                                    }}
                                                     size='sm'
                                                     variant='outlined'
                                                 >
-                                                    <Option value={1}>Calculate As Normal Work Day</Option>
-                                                    <Option value={2}>Calculate As Over Time</Option>
-                                                    <Option value={3}>Calculate As Weekend Over Time</Option>
+                                                    <Option value="1">Calculate As Normal Work Day</Option>
+                                                    <Option value="2">Calculate As Over Time</Option>
+                                                    <Option value="3">Calculate As Weekend Over Time</Option>
                                                 </Select>
+                                            </Box>
+                                            <Box sx={{ ml: 0.5 }}>
+                                                <MinutePicker
+                                                    value={EarlyOut}
+                                                    changeMinuteValue={(e) => setEarlyOutTime(e)}
+                                                />
                                             </Box>
                                         </Box>
                                     </Box>
@@ -519,7 +520,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={firsthalfcheckin}
-                                                    changetextvalue={(e) => setfirsthalfcheckin(e)} />
+                                                    changetextvalue={(e) => SetfirsthalfcheckinTime(e)} />
                                             </Box>
                                         </Box>
                                     </Box>
@@ -531,7 +532,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={firsthalfcheckout}
-                                                    changetextvalue={(e) => setfirsthalfcheckout(e)}
+                                                    changetextvalue={(e) => SetfirsthalfcheckOutTime(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -546,7 +547,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={Secondhalfcheckin}
-                                                    changetextvalue={(e) => setSecondhalfcheckin(e)}
+                                                    changetextvalue={(e) => SetSecondhalfcheckInTime(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -559,7 +560,7 @@ const ShiftMasterPage = () => {
                                             <Box sx={{ flex: 1, }}>
                                                 <Timepicker
                                                     value={Secondhalfcheckout}
-                                                    changetextvalue={(e) => SetSecondhalfcheckout(e)}
+                                                    changetextvalue={(e) => SetSecondhalfcheckOutTime(e)}
                                                 />
                                             </Box>
                                         </Box>
@@ -605,11 +606,13 @@ const ShiftMasterPage = () => {
                             </Paper>
                         </Grid>
                         <Grid sx={{ flex: 1 }}>
-                            xgfx
+                            <Paper square elevation={0} sx={{ p: 1 }}>
+                                <ShiftMasterTable update={count} />
+                            </Paper>
+
                         </Grid>
                     </Grid>
                 </Box>
-
             </MasterLayout>
         </>
     )

@@ -79,6 +79,12 @@ const PayrollDoctors = [{
     name: 'Doctor Duty View',
     to: '/Home/DoctorDutyView',
   },
+  {
+    men_slno: 366,
+    component: CNavItem,
+    name: 'Doctor Inactive',
+    to: '/Home/InactiveDoctor',
+  },
 ]
 
 
