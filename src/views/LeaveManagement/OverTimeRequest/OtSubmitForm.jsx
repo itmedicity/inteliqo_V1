@@ -35,7 +35,6 @@ const OtSubmitForm = ({ employeeData, setCount, setShowForm }) => {
     const dispatch = useDispatch();
     const empData = useMemo(() => employeeData, [employeeData]);
 
-    console.log(empData)
 
     const [fromDate, setFromDate] = useState(moment(new Date()));
     const [deptShift, setDeptShift] = useState([]);
@@ -83,7 +82,7 @@ const OtSubmitForm = ({ employeeData, setCount, setShowForm }) => {
     const empApprovalLevel = useMemo(() => employeeApprovalLevels, [employeeApprovalLevels]);
 
     const empInform = useSelector((state) => getEmployeeInformationLimited(state));
-    console.log(empInform)
+
     const { hod, incharge, em_name, sect_name } = useMemo(() => empInform, [empInform]);
 
     // Fetch department shift list
@@ -267,7 +266,6 @@ const OtSubmitForm = ({ employeeData, setCount, setShowForm }) => {
                             updatedPData = [...updatedPData, { punch_time: selectedOut }];
                         }
 
-                        console.log(selectedOut)
                         setPunchDetl(updatedPData);
                         setDisableCheck(false);
 

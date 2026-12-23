@@ -93,9 +93,18 @@ const DoctorPunchReport = () => {
     <CustomLayout title="Doctors Punch View" displayClose={true}>
       <CustomBackDrop open={openBkDrop} text="Please wait !. " />
       <Box
-        sx={{ display: 'flex', flex: 1, px: 0.8, mt: 0.3, flexDirection: 'column', width: '100%' }}
+        sx={{
+          display: 'flex',
+          flex: 1,
+          minWidth: 0,
+          overflow: 'hidden',
+          px: 0.8,
+          mt: 0.3,
+          flexDirection: 'column',
+          width: '100%',
+        }}
       >
-        <Box sx={{ display: 'flex', mt: 1 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1, alignItems: 'center' }}>
           <Box sx={{ flex: 1, px: 0.5 }}>
             <LocalizationProvider dateAdapter={AdapterDateFns}>
               <DatePicker
@@ -119,7 +128,7 @@ const DoctorPunchReport = () => {
             </LocalizationProvider>
           </Box>
           <Box sx={{ flex: 1, px: 0.5 }}>
-             <EmployeeRightsDepartment value={dept} setValue={changeDept}/>
+            <EmployeeRightsDepartment value={dept} setValue={changeDept} />
             {/* <DoctorDepartment value={dept} setValue={changeDept} /> */}
           </Box>
           <Box sx={{ flex: 1, px: 0.5 }}>

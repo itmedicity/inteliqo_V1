@@ -57,8 +57,8 @@ const EmployeeDocumentChecklist = React.lazy(() => import('./views/EmployeeRecor
 const FineorDeduction = React.lazy(() => import('./views/EmployeeRecord/EmployeeFile/FineorDeduction'))
 // const DesignationTypeedit = React.lazy(() => import('./views/Master/DesignationType/DesignationTypeTableedit'))
 const EmpAllowanceTableEdit = React.lazy(() => import('./views/EmployeeRecord/EmployeeFile/EmployeeFileEdit/EmpAllowanceTableEdit'))
-const ShiftMaster = React.lazy(() => import('./views/Master/ShiftMaster/ShiftMaster'))
-const ShiftMasterEdit = React.lazy(() => import('./views/Master/ShiftMaster/ShiftMasterEdit'))
+const ShiftMaster = React.lazy(() => import('./views/Master/ShiftMaster/ShiftMasterPage'))
+const ShiftMasterEdit = React.lazy(() => import('./views/Master/ShiftMaster/ShiftMasterEditPage'))
 const FineDeductionTableEdit = React.lazy(() => import('./views/EmployeeRecord/EmployeeFile/EmployeeFileEdit/FineAndDeductionTableEdit'))
 const AllowanceDeducation = React.lazy(() => import('./views/EmployeeRecord/AllowanceDeducation/BulkWageUpdation'))
 const Dutyplan = React.lazy(() => import('./views/Attendance/DutyPlan/DutyPlanMainCard'))
@@ -321,6 +321,7 @@ const LeaveReportDoctors = React.lazy(() => import('./views/PayrollDoctors/Docto
 const AllDoctorsLeaveReport = React.lazy(() => import('./views/HrReports/DoctorsReport/AllDoctorsLeaveReport'))
 const overTimeReport = React.lazy(() => import('./views/HrReports/PunchReport/OvertimeReport'))
 const DoctorDutyView = React.lazy(() => import('./views/PayrollDoctors/DoctorDutyView/DutyList'))
+const InactiveDoctor = React.lazy(() => import('./views/PayrollDoctors/DoctorInactive/InactiveDoctor'))
 
 
 const routes = [
@@ -2184,6 +2185,12 @@ const routes = [
     exact: true,
     name: 'Doctor Duty View',
     component: DoctorDutyView
+  },
+  {
+    path: '/Home/InactiveDoctor',
+    exact: true,
+    name: 'Doctor Inactive',
+    component: InactiveDoctor
   }
 ]
 
